@@ -2,7 +2,7 @@ import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
 import { GoogleGenAI } from "@google/genai";
-import { SYSTEM_INSTRUCTION, FAQ_KNOWLEDGE_BASE, CLINICS } from "./src/data/knowledgeBase.js";
+import { SYSTEM_INSTRUCTION, FAQ_KNOWLEDGE_BASE, CLINICS, getKnowledgeBaseAnswer } from "./src/data/knowledgeBase.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -76,55 +76,7 @@ async function startServer() {
 
       // Smart Knowledge Base Matcher Fallback
       const lastUserMessage = [...messages].reverse().find((m: { role: string; text: string }) => m.role === "user")?.text || "";
-      const queryLower = lastUserMessage.toLowerCase();
-
-      let matchedAnswer = "";
-
-      // Match specific triggers
-      if (queryLower.includes("price") || queryLower.includes("cost") || queryLower.includes("fee") || queryLower.includes("how much")) {
-        if (queryLower.includes("hydro") || queryLower.includes("bath") || queryLower.includes("wash")) {
-          matchedAnswer = "Hydrobaths run Saturday mornings 8:30am to 12noon at Park Ridge Animal Hospital for $20, including bath, dry, ear clean, and nail trim.";
-        } else if (queryLower.includes("teeth") || queryLower.includes("dental")) {
-          matchedAnswer = "We offer free dental checks at both clinics! For dental x-rays, cleaning, or extractions, please call us to get an estimate.";
-        } else {
-          matchedAnswer = "Only hydrobaths ($20 at Park Ridge on Saturday mornings) and dental checks (free) have fixed published pricing. For consultation fees or procedure estimates, please call Park Ridge on (07) 3800 1378 or Browns Plains on (07) 3800 0369 directly.";
-        }
-      } else if (queryLower.includes("hour") || queryLower.includes("open") || queryLower.includes("close") || queryLower.includes("time")) {
-        if (queryLower.includes("browns")) {
-          matchedAnswer = `Browns Plains Veterinary Surgery opening hours:\nMonday to Friday: 8am to 5:30pm\nSaturday: 8am to 12pm\nSunday: Closed\nCall Browns Plains directly on ${CLINICS.brownsPlains.phone} or book online at ${CLINICS.brownsPlains.bookingLink}`;
-        } else if (queryLower.includes("park ridge")) {
-          matchedAnswer = `Park Ridge Animal Hospital opening hours:\nMonday, Tuesday & Friday: 7am to 8pm\nWednesday & Thursday: 8am to 7pm\nSaturday & Sunday: 9am to 6pm\nModified hours apply on public holidays (except Good Friday and Christmas Day).\nCall Park Ridge on ${CLINICS.parkRidge.phone} or book online at ${CLINICS.parkRidge.bookingLink}`;
-        } else {
-          matchedAnswer = `We have two convenient locations in Logan West:\n\nPark Ridge Animal Hospital:\nMon, Tue & Fri: 7am to 8pm\nWed & Thu: 8am to 7pm\nSat & Sun: 9am to 6pm\nPhone: (07) 3800 1378\n\nBrowns Plains Vet Surgery:\nMon to Fri: 8am to 5:30pm\nSat: 8am to 12pm (Closed Sun)\nPhone: (07) 3800 0369`;
-        }
-      } else if (queryLower.includes("emergency") || queryLower.includes("urgent") || queryLower.includes("sick") || queryLower.includes("bleeding") || queryLower.includes("vomit") || queryLower.includes("poison") || queryLower.includes("pain")) {
-        matchedAnswer = "Appointments are needed for standard consultations, but EMERGENCIES are seen at any time and given top priority! Please call Park Ridge immediately on (07) 3800 1378 or Browns Plains on (07) 3800 0369 so our team can prepare for your arrival.";
-      } else if (queryLower.includes("book") || queryLower.includes("appointment")) {
-        matchedAnswer = `You can easily book online 24/7 or give us a call!\n\nBook for Park Ridge Animal Hospital: ${CLINICS.parkRidge.bookingLink} or call (07) 3800 1378\nBook for Browns Plains Vet Surgery: ${CLINICS.brownsPlains.bookingLink} or call (07) 3800 0369\n\nStandard consultations are 20 minutes (30 minutes for new clients or new puppies/kittens).`;
-      } else {
-        // Keyword score match across FAQ knowledge base
-        let bestScore = 0;
-        let bestMatch: (typeof FAQ_KNOWLEDGE_BASE)[0] | null = null;
-
-        for (const item of FAQ_KNOWLEDGE_BASE) {
-          const itemText = (item.question + " " + item.answer).toLowerCase();
-          const words = queryLower.split(/\W+/).filter(w => w.length > 3);
-          let score = 0;
-          for (const word of words) {
-            if (itemText.includes(word)) score += 1;
-          }
-          if (score > bestScore) {
-            bestScore = score;
-            bestMatch = item;
-          }
-        }
-
-        if (bestMatch && bestScore > 0) {
-          matchedAnswer = bestMatch.answer;
-        } else {
-          matchedAnswer = "That's best answered by one of our vets directly, as every pet's situation is unique! Please call Park Ridge Animal Hospital on (07) 3800 1378 or Browns Plains Veterinary Surgery on (07) 3800 0369, or book an appointment online.";
-        }
-      }
+      let matchedAnswer = getKnowledgeBaseAnswer(lastUserMessage);
 
       // Add booking CTA if relevant
       let responseText = matchedAnswer;

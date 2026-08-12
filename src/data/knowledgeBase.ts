@@ -177,6 +177,113 @@ export const FAQ_KNOWLEDGE_BASE: FAQItem[] = [
   }
 ];
 
+export function getKnowledgeBaseAnswer(query: string): string {
+  if (!query) return "How can I help your pet today?";
+  const q = query.toLowerCase().trim();
+
+  // 1. Hydrobath, Grooming, Bathing, Wash
+  if (q.includes("hydro") || q.includes("bath") || q.includes("groom") || q.includes("wash") || q.includes("shaggy")) {
+    return "Hydrobaths run Saturday mornings 8:30am to 12noon at Park Ridge Animal Hospital for $20, including bath, dry, ear clean, and nail trim. Full grooming is available Tuesday, Wednesday and Thursday through our in-house salon, Shaggy Dog Doos. Please book early as grooming spots fill fast!";
+  }
+
+  // 2. Opening Hours / Operating Times
+  if (q.includes("hour") || q.includes("open") || q.includes("close") || q.includes("time") || q.includes("sunday") || q.includes("saturday") || q.includes("weekend")) {
+    if (q.includes("browns")) {
+      return "Browns Plains Veterinary Surgery opening hours:\nMonday to Friday: 8am to 5:30pm\nSaturday: 8am to 12pm\nSunday: Closed\nCall Browns Plains directly on (07) 3800 0369 or book online.";
+    }
+    if (q.includes("park ridge")) {
+      return "Park Ridge Animal Hospital opening hours:\nMonday, Tuesday & Friday: 7am to 8pm\nWednesday & Thursday: 8am to 7pm\nSaturday & Sunday: 9am to 6pm\nModified hours apply on public holidays (except Good Friday and Christmas Day).\nCall Park Ridge on (07) 3800 1378 or book online.";
+    }
+    return "We have two convenient locations in Logan West:\n\nPark Ridge Animal Hospital:\nMon, Tue & Fri: 7am to 8pm\nWed & Thu: 8am to 7pm\nSat & Sun: 9am to 6pm\nPhone: (07) 3800 1378\n\nBrowns Plains Vet Surgery:\nMon to Fri: 8am to 5:30pm\nSat: 8am to 12pm (Closed Sun)\nPhone: (07) 3800 0369";
+  }
+
+  // 3. Pricing / Cost / Fee / Pricing
+  if (q.includes("price") || q.includes("pricing") || q.includes("cost") || q.includes("fee") || q.includes("how much") || q.includes("charge")) {
+    if (q.includes("dental") || q.includes("teeth")) {
+      return "We offer free dental health checks at both clinics! For dental x-rays, scale & polish cleaning, or extractions, please contact reception for an estimate.";
+    }
+    return "Only hydrobaths ($20 at Park Ridge on Saturday mornings) and dental checks (free) have fixed published pricing. For consultation fees or procedure estimates, please call Park Ridge on (07) 3800 1378 or Browns Plains on (07) 3800 0369 directly.";
+  }
+
+  // 4. Booking / Appointment / Consult
+  if (q.includes("book") || q.includes("appointment") || q.includes("consult")) {
+    return "You can easily book online 24/7 or give us a call!\n\nPark Ridge Animal Hospital: Call (07) 3800 1378 or book online at https://parkridgevet.com.au/park-ridge-animal-hospital/#book-online\nBrowns Plains Vet Surgery: Call (07) 3800 0369 or book online at https://parkridgevet.com.au/browns-plains-veterinary-surgery/#book-online\n\nStandard consultations are 20 minutes (30 minutes for new clients or new puppies/kittens).";
+  }
+
+  // 5. Emergency / Urgent / Sick
+  if (q.includes("emergency") || q.includes("urgent") || q.includes("sick") || q.includes("bleed") || q.includes("vomit") || q.includes("poison") || q.includes("pain") || q.includes("car")) {
+    return "Appointments are needed for standard consultations, but EMERGENCIES are seen at any time and given top priority! Please call Park Ridge immediately on (07) 3800 1378 or Browns Plains on (07) 3800 0369 so our team can prepare for your arrival.";
+  }
+
+  // 6. Puppy Preschool / Training
+  if (q.includes("puppy") || q.includes("preschool") || q.includes("train") || q.includes("canine college")) {
+    return "Puppy Preschool runs Monday and Wednesday evenings at Park Ridge, a 4 week course for pups 8 to 12 weeks old at week 1 who have had their first vaccination. Canine College follows for dogs over 20 weeks for ongoing obedience training.";
+  }
+
+  // 7. Dental Care
+  if (q.includes("dental") || q.includes("teeth") || q.includes("clean")) {
+    return "We offer free dental checks, dental x-rays, scale and polish cleaning, and extractions when needed. We also stock dental diets, chews, and home care products.";
+  }
+
+  // 8. Vaccinations
+  if (q.includes("vaccin") || q.includes("vax") || q.includes("shot")) {
+    return "We follow Australian Veterinary Association protocols: an initial course of three vaccinations for puppies and kittens, followed by annual boosters. Every vaccination visit includes a full physical health check.";
+  }
+
+  // 9. House Calls / Home Visit
+  if (q.includes("house") || q.includes("home") || q.includes("visit") || q.includes("euthanasia") || q.includes("palliative") || q.includes("end of life")) {
+    return "Yes, home consultations and peaceful end of life visits at home are available, especially useful for older pets, larger dogs, or sensitive situations. Please call us to arrange a house call.";
+  }
+
+  // 10. Surgery / Desexing
+  if (q.includes("surgery") || q.includes("desex") || q.includes("spay") || q.includes("neuter") || q.includes("lump") || q.includes("orthopaedic")) {
+    return "We offer routine desexing, soft tissue surgery (lump removal, wound closures, biopsies, bladder stone removal, exploratory surgery, caesareans), and in-house orthopaedic surgery (fracture repairs, ligament repairs).";
+  }
+
+  // 11. Food / Hills
+  if (q.includes("food") || q.includes("diet") || q.includes("hill") || q.includes("nutrition")) {
+    return "Yes, we recommend and stock Hills Nutrition pet food, including the Vet Essentials range and Prescription Varieties for specific medical conditions.";
+  }
+
+  // 12. Microchipping
+  if (q.includes("microchip") || q.includes("chip") || q.includes("id")) {
+    return "Yes. It is a council requirement that all cats and dogs be microchipped by 12 weeks of age. We also run our own free pet identification system, ask staff for details.";
+  }
+
+  // 13. Insurance / Payment
+  if (q.includes("insur") || q.includes("petplan") || q.includes("pay") || q.includes("card") || q.includes("cash")) {
+    return "We recommend Petplan dog and cat insurance. Please confirm our accepted payment methods directly with clinic reception before your appointment.";
+  }
+
+  // 14. Location / Address / Distance
+  if (q.includes("where") || q.includes("address") || q.includes("location") || q.includes("map") || q.includes("far") || q.includes("service road")) {
+    return "Park Ridge Animal Hospital: 3626 Mt Lindesay Highway (Service Road), Park Ridge QLD 4125, Phone (07) 3800 1378.\nBrowns Plains Veterinary Surgery: Shop 5/3276 Mt Lindesay Highway (Service Road), Browns Plains QLD 4118, Phone (07) 3800 0369.\nThe two clinics are about 4km apart in Logan West.";
+  }
+
+  // 15. FAQ Search scoring
+  let bestScore = 0;
+  let bestMatch: FAQItem | null = null;
+  const words = q.split(/\W+/).filter(w => w.length > 2);
+
+  for (const item of FAQ_KNOWLEDGE_BASE) {
+    const itemText = (item.question + " " + item.answer).toLowerCase();
+    let score = 0;
+    for (const word of words) {
+      if (itemText.includes(word)) score += 1;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestMatch = item;
+    }
+  }
+
+  if (bestMatch && bestScore > 0) {
+    return bestMatch.answer;
+  }
+
+  return "That's best answered by one of our vets directly! Please call Park Ridge on (07) 3800 1378 or Browns Plains on (07) 3800 0369, or book an appointment online.";
+}
+
 export const SYSTEM_INSTRUCTION = `You are "Pawsy", an AI chat assistant embedded on the website of Park Ridge Animal Hospital & Browns Plains Vet Surgery in Logan West, Queensland, Australia.
 
 CORE DIRECTIVES & CONSTRAINTS:

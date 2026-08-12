@@ -18,7 +18,7 @@ import {
   Info
 } from 'lucide-react';
 import { MascotAvatar } from './MascotAvatar';
-import { CLINICS, FAQ_KNOWLEDGE_BASE } from '../data/knowledgeBase';
+import { CLINICS, FAQ_KNOWLEDGE_BASE, getKnowledgeBaseAnswer } from '../data/knowledgeBase';
 
 interface Message {
   id: string;
@@ -92,20 +92,39 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ isOpen, onClose, initial
         text: m.text
       }));
 
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: historyPayload })
-      });
+      let replyText = "";
+      let replySource: 'gemini' | 'kb_fallback' = "gemini";
 
-      const data = await response.json();
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: historyPayload })
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data && data.reply) {
+            replyText = data.reply;
+            replySource = data.source || "gemini";
+          }
+        }
+      } catch (e) {
+        console.warn("API route not available, using client Knowledge Base engine:", e);
+      }
+
+      // If API route failed or wasn't available (e.g. GitHub Pages static export)
+      if (!replyText) {
+        replyText = getKnowledgeBaseAnswer(messageText);
+        replySource = "kb_fallback";
+      }
 
       const aiMessage: Message = {
         id: `pawsy-${Date.now()}`,
         role: 'model',
-        text: data.reply || "I'm having a brief issue retrieving that answer. Please call Park Ridge on (07) 3800 1378 or Browns Plains on (07) 3800 0369 for immediate assistance!",
+        text: replyText,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        source: data.source
+        source: replySource
       };
 
       setMessages(prev => [...prev, aiMessage]);
@@ -114,7 +133,7 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ isOpen, onClose, initial
       const fallbackMessage: Message = {
         id: `fallback-${Date.now()}`,
         role: 'model',
-        text: "That's best answered by one of our vets directly! Please call Park Ridge on (07) 3800 1378 or Browns Plains on (07) 3800 0369, or book an appointment online.",
+        text: getKnowledgeBaseAnswer(messageText),
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         source: 'kb_fallback'
       };
