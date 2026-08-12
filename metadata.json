@@ -1,0 +1,6 @@
+{
+  "name": "Park Ridge & Browns Plains Vets - Pawsy AI",
+  "description": "AI chat assistant and website for Park Ridge Animal Hospital & Browns Plains Vet Surgery in Logan West, Queensland, Australia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
