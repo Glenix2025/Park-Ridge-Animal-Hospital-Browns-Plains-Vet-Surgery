@@ -37,6 +37,20 @@ async function startServer() {
         return res.status(400).json({ error: "Invalid request. 'messages' array is required." });
       }
 
+      const lastUserMessage = [...messages].reverse().find((m: { role: string; text: string }) => m.role === "user")?.text || "";
+      const directKbAnswer = getKnowledgeBaseAnswer(lastUserMessage);
+      const isGenericFallback = directKbAnswer.startsWith("That's best answered by one of our vets directly!");
+
+      // Priority 1: Direct Factual Knowledge Base Match
+      if (!isGenericFallback) {
+        let responseText = directKbAnswer;
+        if (!responseText.includes("http") && !responseText.includes("3800")) {
+          responseText += `\n\nNeed to see a vet? Book online for Park Ridge (${CLINICS.parkRidge.bookingLink}) or Browns Plains (${CLINICS.brownsPlains.bookingLink}), or call us directly!`;
+        }
+        return res.json({ reply: sanitizeText(responseText), source: "kb_match" });
+      }
+
+      // Priority 2: Gemini AI for complex conversational or edge-case queries
       const apiKey = process.env.GEMINI_API_KEY;
 
       if (apiKey && apiKey !== "MY_GEMINI_API_KEY") {
@@ -74,12 +88,8 @@ async function startServer() {
         }
       }
 
-      // Smart Knowledge Base Matcher Fallback
-      const lastUserMessage = [...messages].reverse().find((m: { role: string; text: string }) => m.role === "user")?.text || "";
-      let matchedAnswer = getKnowledgeBaseAnswer(lastUserMessage);
-
-      // Add booking CTA if relevant
-      let responseText = matchedAnswer;
+      // Priority 3: Fallback message for unlisted / out-of-scope medical queries
+      let responseText = directKbAnswer;
       if (!responseText.includes("http") && !responseText.includes("3800")) {
         responseText += `\n\nNeed to see a vet? Book online for Park Ridge (${CLINICS.parkRidge.bookingLink}) or Browns Plains (${CLINICS.brownsPlains.bookingLink}), or call us directly!`;
       }
